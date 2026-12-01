@@ -18,17 +18,6 @@
     margin-left: 0 !important;
 }
 
-/* --- 2. CIBLE LE MENU SOCIAL (GitHub, LinkedIn) --- */
-/* On FORCE l'affichage uniquement pour la liste des réseaux sociaux */
-.social-menu a svg,
-.social-menu a .icon-tabler {
-    display: inline-block !important;
-    visibility: visible !important;
-    width: 24px !important;
-    height: 24px !important;
-    opacity: 1 !important;
-}
-
 /* --- 3. CIBLE LES LIENS DE CATÉGORIES --- */
 
 /* On cible la classe que tu as vue dans l'inspecteur */
@@ -43,17 +32,23 @@ a.font_size_1 {
     background-color: #bbbbbb; /* Gris par défaut pour celles non définies */
 }
 
-/* On utilise le "i" pour ignorer la casse (majuscules/minuscules) */
-a.font_size_1[href*="artificial_intelligence" i] {
-    background-color: #5e92a0 !important;
-}
-
-a.font_size_1[href*="networks_graphs" i] {
+/* On utilise le "i" pour ignorer la casse (majuscules/minuscules).
+   Ces couleurs doivent rester synchronisées avec le champ style.background
+   des fichiers content/categories/<Nom>/_index.md */
+a.font_size_1[href*="investigations" i] {
     background-color: #7a6e8e !important;
 }
 
-a.font_size_1[href*="reflections" i] {
-    background-color: #5087c3ff !important;
+a.font_size_1[href*="energy_and_commodities" i] {
+    background-color: #5e92a0 !important;
+}
+
+a.font_size_1[href*="books" i] {
+    background-color: #c08a3e !important;
+}
+
+a.font_size_1[href*="insights" i] {
+    background-color: #5087c3 !important;
 }
 
 /* Optionnel : petit effet au survol */
@@ -64,88 +59,124 @@ a.font_size_1:hover {
 
 /* --- 3.5. POSITION DU BOUTON DARK MODE --- */
 /* Par défaut le thème pousse .menu-bottom-section au bas du menu, ce qui
-   crée un grand vide entre les liens et la barre TOC. On le replace
-   directement après les autres entrées de menu. */
+   crée un grand vide sous les liens. On le replace directement après
+   les autres entrées de menu. */
 .left-sidebar #main-menu li.menu-bottom-section {
     margin-top: 0;
 }
 
-/* --- 4. SOMMAIRE DANS LE SIDEBAR GAUCHE (barre de progression de lecture) --- */
-/* Visible uniquement en desktop : sur mobile, le sidebar est déjà replié */
-.left-sidebar .sidebar-toc {
-    display: none;
+/* --- 4. ICÔNES SOCIALES ALIGNÉES À GAUCHE, SOUS LE NOM --- */
+/* Le thème place .menu-social en bloc autonome entre le <header> et le menu,
+   aligné à gauche. C'est le bon axe : celui de l'avatar, du nom et des entrées
+   de menu, une seule ligne de fuite dans toute la colonne. On ne retouche donc
+   pas l'alignement horizontal — l'ancien override la centrait sur l'axe de
+   l'avatar (100px), donc sur rien d'autre, d'où l'effet de flottement.
+   Reste l'écart vertical : .left-sidebar est une colonne flex avec
+   gap: var(--sidebar-element-separation) (20px), donc l'icône se retrouve à
+   égale distance du nom et du menu et n'appartient visuellement à aucun des
+   deux. On la rapproche du nom pour qu'elle se lise comme une partie du bloc
+   d'identité. La marge négative compense le gap du parent. */
+.left-sidebar .menu-social {
+    margin-top: calc(8px - var(--sidebar-element-separation));
+}
 
+/* --- 5. ÉQUILIBRE DES DEUX COLONNES LATÉRALES --- */
+/* Le thème rend les deux sidebars dissymétriques pour deux raisons cumulées :
+   1. les variables sont déséquilibrées (en .extended : 20%/30% en lg,
+      15%/25% en xl, soit une colonne droite 1,5 à 1,7x plus large) ;
+   2. .right-sidebar a width:100% donc elle remplit toujours sa largeur
+      allouée, alors que .left-sidebar repasse en width:auto et se réduit
+      à la largeur de son contenu.
+   On rapproche les variables et on fixe une largeur déterministe à gauche.
+   Les deux colonnes sont désormais strictement égales à chaque palier. C'est
+   la condition du centrage : avec des largeurs dissymétriques, main peut être
+   large mais son axe ne tombe jamais sur celui de la page. Les valeurs ont
+   aussi été resserrées (22/19/17%) pour donner le maximum à main, qui passe
+   ainsi de 50% à 56-66% de la largeur selon le palier. La colonne de droite
+   n'existe que sur les pages de liste — les pages d'article : section 6. */
+.container.extended {
     @include respond(md) {
-        display: flex;
-        flex-direction: column;
-        flex-shrink: 1;
-        min-height: 0;
-        margin-top: 10px;
-        padding: 12px 16px;
+        --left-sidebar-max-width: 22%;
+        --right-sidebar-max-width: 22%;
     }
 
-    .widget-title {
-        font-size: 1.1rem;
-        margin: 0 0 6px;
-        padding: 0;
-        text-align: left;
-        color: var(--card-text-color-secondary);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        opacity: 0.7;
+    @include respond(lg) {
+        --left-sidebar-max-width: 19%;
+        --right-sidebar-max-width: 19%;
     }
 
-    .widget-icon { display: none; }
+    @include respond(xl) {
+        --left-sidebar-max-width: 17%;
+        --right-sidebar-max-width: 17%;
+    }
+}
 
-    /* Titre de la section courante (mis à jour en JS via le scrollspy) */
-    .sidebar-toc-current {
-        font-size: 1.3rem;
-        line-height: 1.35;
-        color: var(--accent-color);
-        font-weight: 600;
-        margin: 0 0 14px;
-        min-height: 1.35em;
-        overflow-wrap: break-word;
+/* Gouttières entre colonnes. .main-container porte gap: var(--section-separation)
+   (40px), mais cette variable sert aussi aux écarts verticaux entre les blocs de
+   main : on ne la touche pas, on surcharge uniquement column-gap. */
+.main-container {
+    column-gap: 24px;
+}
+
+.left-sidebar {
+    @include respond(md) {
+        width: var(--left-sidebar-max-width);
+    }
+}
+
+/* --- 6. LONGUEUR DE LIGNE ET CENTRAGE DES PAGES D'ARTICLE --- */
+/* Les pages d'article n'ont pas de sidebar droite (le widget TOC est désactivé
+   dans params.toml et le bloc a été retiré du partial), donc le thème laisse
+   main occuper tout l'espace à droite de la sidebar gauche : ~1180px de
+   justification sur un container plafonné à 1536px. Deux défauts cumulés — une
+   ligne beaucoup trop longue pour de la prose, et un bloc dont le centre
+   optique tombe à 60% de la page au lieu de 50%.
+
+   On ne plafonne pas la justification : le texte doit occuper le maximum de
+   place. On corrige seulement le centrage, avec une colonne fantôme de la
+   largeur exacte de la sidebar ajoutée à droite. Les marges automatiques de
+   main absorbent l'espace libre symétriquement : le bloc retombe sur le centre
+   de la page à toutes les largeurs, sans sortir la sidebar du flux (elle doit
+   rester sticky). main vaut alors container moins deux fois la sidebar, soit
+   ~966px sur un écran large — large et centré. */
+body.article-page main.main {
+    margin-inline: auto;
+}
+
+/* Colonne fantôme symétrique à la sidebar gauche, à partir de lg (1024px)
+   seulement. Deux raisons de ne pas descendre plus bas : sous md,
+   .on-phone--column empile les blocs et un pseudo-élément en flux ajouterait
+   une colonne vide sous l'article ; et entre md et lg le container est trop
+   étroit pour payer deux fois la sidebar — à 800px de fenêtre, container 760
+   moins 2 × 25% laisserait 380px de texte. Au-dessus de lg la place existe :
+   flex-shrink: 0 garantit que le fantôme vaut toujours exactement la sidebar,
+   donc main se recentre pile sur l'axe du container, et c'est main seul qui
+   absorbe le rétrécissement grâce à son min-width: 0. */
+@include respond(lg) {
+    body.article-page .main-container::after {
+        content: "";
+        flex: 0 0 var(--left-sidebar-max-width);
+    }
+}
+
+/* Élargissement du centre sur les pages d'article. La sidebar gauche et la
+   colonne fantôme lisent la même variable, donc la réduire élargit le texte
+   des deux côtés en conservant la symétrie, donc le centrage. C'est le seul
+   levier qui agrandit le centre sans supprimer une colonne.
+   Les pages de liste ne sont pas concernées : elles gardent les valeurs de la
+   section 5, où la colonne de droite porte un vrai contenu à loger.
+   On ne descend pas sous md : à 800px de fenêtre, 22% ne font déjà que 160px
+   et la sidebar doit encore tenir l'avatar de 100px, le nom et le menu. */
+body.article-page .container.extended {
+    @include respond(lg) {
+        --left-sidebar-max-width: 16%;
     }
 
-    /* TOC brut conservé dans le DOM (le scrollspy s'en sert) mais masqué visuellement */
-    #TableOfContents {
-        display: none;
+    @include respond(xl) {
+        --left-sidebar-max-width: 14%;
     }
+}
 
-    /* Barre de progression verticale */
-    .sidebar-toc-progress {
-        position: relative;
-        width: 4px;
-        height: 200px;
-        margin: 4px auto;
-        background-color: var(--card-separator-color);
-        border-radius: 2px;
-        flex-shrink: 0;
-    }
-
-    .sidebar-toc-progress-fill {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 0;
-        background-color: var(--accent-color);
-        border-radius: 2px;
-        transition: height 0.1s linear;
-    }
-
-    .sidebar-toc-progress-thumb {
-        position: absolute;
-        top: 0;
-        left: 50%;
-        width: 14px;
-        height: 14px;
-        margin-left: -7px;
-        margin-top: -7px;
-        border-radius: 50%;
-        background-color: var(--accent-color);
-        box-shadow: 0 0 0 3px var(--card-background);
-        transition: top 0.1s linear;
-    }
+body.article-page .main-container {
+    column-gap: 20px;
 }

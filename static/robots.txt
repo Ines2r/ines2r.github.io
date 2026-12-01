@@ -1,4 +1,7 @@
+# Le crawl reste autorisé À DESSEIN : c'est la condition pour que les moteurs
+# lisent le <meta name="robots" content="noindex"> posé dans le <head> par
+# layouts/partials/head/custom.html, et retirent les pages de leur index.
+# Interdire le crawl ici aurait l'effet inverse : les URL resteraient indexées
+# sans jamais pouvoir être relues. Aucune ligne Sitemap : plus rien à soumettre.
 User-agent: *
 Allow: /
-
-Sitemap: https://ines2r.github.io/sitemap.xml

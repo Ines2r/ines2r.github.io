@@ -3,9 +3,20 @@ baseurl = "https://ines2r.github.io/"
 languageCode = "en-us"
 title = "Inès de Rosnay"
 
+# Pas de sitemap ni de flux RSS. Le sitemap est un artefact de soumission aux
+# moteurs, sans objet sur un site en noindex. Le flux RSS, lui, était le dernier
+# document indexable du site : un XML ne peut pas porter de balise <meta> et
+# GitHub Pages ne permet pas d'envoyer un en-tête X-Robots-Tag, donc il n'y avait
+# aucun moyen de le soustraire à l'indexation. Il exposait les 5 articles en
+# intégral. Retirer "RSS" de cette liste le rétablit.
+# Voir layouts/partials/head/custom.html. ATTENTION : clé racine, elle
+# doit rester AVANT le premier en-tête de table — placée après [taxonomies] elle
+# serait lue comme taxonomies.disableKinds et ignorée silencieusement.
+disableKinds = ["sitemap", "RSS"]
+
 [params]
   favicon = "favicon.ico"
-  description = "Inès de Rosnay (Ines2r) — Science, AI & Machine Learning"
+  description = "Inès de Rosnay (Ines2r) — Power markets, gas and LNG: fundamental analysis of energy and commodity markets"
   customStyle = "scss/custom.scss"
 
 # Theme i18n support

@@ -33,7 +33,9 @@
 
         <div class="site-meta">
             <h1 class="site-name"><a href="{{ .Site.BaseURL | relLangURL }}">{{ .Site.Title }}</a></h1>
-            <h2 class="site-description">{{ .Site.Params.sidebar.subtitle }}</h2>
+            {{- with .Site.Params.sidebar.subtitle }}
+            <h2 class="site-description">{{ . }}</h2>
+            {{- end }}
         </div>
     </header>
 
@@ -45,7 +47,11 @@
                         href='{{ .URL }}'
                         {{ if eq (default true .Params.newTab) true }}target="_blank"{{ end }}
                         {{ with .Name }}title="{{ . }}"{{ end }}
-                        rel="me"
+                        {{/* rel="me" retiré : c'est une déclaration d'identité
+                             lisible par machine ("le propriétaire de ce site est
+                             ce profil LinkedIn"), contraire à l'objectif de
+                             discrétion. Le lien reste cliquable. */}}
+                        rel="noopener"
                     >
                         {{ $icon := default "link" .Params.Icon }}
                         {{ with $icon }}
@@ -100,18 +106,4 @@
             </ol>
         </li>
     </ol>
-
-    {{/* Reading progress bar at the bottom of the sidebar on article pages */}}
-    {{ if and .IsPage (ne .Params.toc false) (ge (len .TableOfContents) 100) }}
-    <section class="widget--toc sidebar-toc">
-        <h2 class="widget-title section-title">{{ T "article.tableOfContents" }}</h2>
-        <div class="sidebar-toc-current" aria-live="polite"></div>
-        <div class="sidebar-toc-progress" aria-hidden="true">
-            <div class="sidebar-toc-progress-fill"></div>
-            <div class="sidebar-toc-progress-thumb"></div>
-        </div>
-        {{/* TOC kept in DOM (hidden via CSS) so the theme's scrollspy can drive the active section title */}}
-        {{ .TableOfContents }}
-    </section>
-    {{ end }}
 </aside>
