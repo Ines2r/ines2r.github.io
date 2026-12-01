@@ -10,11 +10,21 @@
 Thumbs.db
 
 # Editor / IDE
-.vscode/
+# On ignore le contenu de .vscode/ et non le dossier : git ne descend pas
+# dans un dossier ignoré, donc un !.vscode/tasks.json placé sous une règle
+# ".vscode/" n'aurait aucun effet.
+.vscode/*
+!.vscode/tasks.json
 .idea/
 
 # Logs
 *.log
 
-# Claude Code internal
-.claude/worktrees/
+
+# Personnel — méthode d'écriture, notes et brouillons non publiés
+/WRITING.md
+/CLAUDE.md
+/drafts/
+
+# Claude Code : config locale, worktrees, et tout ce que l'outil y écrira
+/.claude/
