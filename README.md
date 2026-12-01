@@ -1,5 +1,8 @@
 # ines2r.github.io
-This is my personal website. I share articles about my scientific projects, with a strong focus on machine learning and large language models (LLMs).
+
+My personal site. I write about power and commodity markets — price formation, flexibility and storage economics, where trading information comes from, and case studies in markets and institutions.
+
+Built with [Hugo](https://gohugo.io) and the [Stack](https://github.com/CaiJimmy/hugo-theme-stack) theme.
 
 ## Licensing
 
