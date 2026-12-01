@@ -1,3 +1,5 @@
 # Permalinks format of each content section
 post = "/p/:slug/"
 page = "/:slug/"
+# Archived writing keeps the exact same URLs it had under /post/, so no link breaks.
+archive = "/p/:slug/"

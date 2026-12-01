@@ -1,12 +1,10 @@
 ---
 title: "Mapping the French National Assembly through voting behavior"
-description: "How MPs cluster by voting behavior across three legislatures"
+description: "Reading the real coalitions of the French parliament from roll-call votes — where party lines hold, and where they quietly break down."
 slug: networks-analysis
 date: 2026-02-14
 image: Cover.png
 math: true
-categories:
-    - Networks_Graphs
 tags:
     - PCA
     - Graph Theory

@@ -5,8 +5,6 @@ slug: ai-safety
 date: 2026-05-07
 image: cover.png
 math: true
-categories:
-    - Artificial_Intelligence
 tags:
     - AI Safety
     - Fine-tuning

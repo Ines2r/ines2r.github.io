@@ -1,4 +1,7 @@
 # Configure main menu and social menu
+# Only LinkedIn is shown under the site name. GitHub and Hugging Face are listed
+# discreetly at the bottom of the References page instead (they remain in the
+# JSON-LD sameAs block for SEO).
 #[[main]]
 #identifier = "home"
 #name = "Home"
@@ -8,25 +11,9 @@
 #newtab = true
 
 [[social]]
-identifier = "github"
-name = "GitHub"
-url = "https://github.com/Ines2r"
-
-[social.params]
-icon = "brand-github"
-
-[[social]]
 identifier = "linkedin"
 name = "LinkedIn"
 url = "https://www.linkedin.com/in/inesderosnay/"
 
 [social.params]
 icon = "linkedin"
-
-[[social]]
-identifier = "huggingface"
-name = "Hugging Face"
-url = "https://huggingface.co/Ines2R"
-
-[social.params]
-icon = "hf-logo"

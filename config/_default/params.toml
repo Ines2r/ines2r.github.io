@@ -6,7 +6,7 @@ since = 2026
 
 [sidebar]
 emoji = ""
-subtitle = "Curious about AI, ML and science"
+subtitle = ""
 
 [sidebar.avatar]
 enabled = true
@@ -27,10 +27,10 @@ type = "search"
 [[widgets.homepage]]
 type = "categories"
 
-[[widgets.homepage]]
-type = "tag-cloud"
-
-# TOC is rendered in the left sidebar instead of the right one (see layouts/partials/sidebar/left.html)
+# No sidebar TOC: the left-sidebar version was removed from
+# layouts/partials/sidebar/left.html. Articles keep their in-page TOC via
+# `toc: true` in the front matter. Uncomment below to put the widget back
+# in the right sidebar.
 # [[widgets.page]]
 # type = "toc"
 
