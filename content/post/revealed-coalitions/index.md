@@ -1,15 +1,13 @@
 ---
-title: "Placeholder title"
-description: "Placeholder description"
-slug: placeholder-slug
-date: 2026-09-11
+title: "Left-right no longer explains how the Assembly votes"
+description: "Mapping coalitions in the French parliament from revealed behavior"
+slug: revealed-coalitions
+date: 2026-10-11
 image: cover.png
 math: true
 categories:
-    - Networks_Graphs
+    - Insights
 tags:
-    - Network Analysis
-    - PCA
     - Data Visualization
 keywords:
     - French National Assembly
@@ -20,7 +18,7 @@ keywords:
     - cosine similarity
 weight: 2
 toc: true
-draft: true
+draft: false
 ---
 
 <style>
@@ -118,19 +116,13 @@ window.anviz = (function () {
 })();
 </script>
 
-*Draft. Every figure below is built from the same data and metrics as the [previous article](/p/networks-analysis/) (NosDéputés.fr votes, cosine similarity, top-5 neighbors graph, standardized PCA). The model's framework is the same as in the previous article*
+After the National Assembly dissolution in June 2024, French citizens faced an unusual situation with a fragmented parliament without any absolute majority. Thus, calculations occurred, MPs building coalitions to secure narrow victories. This is where the idea of using French parliament data came from. I already wrote about the full methodology in this [first article](/p/networks-analysis/). This article is shorter and focuses on insights. We'll confirm intuitions and show the historical left-right divide is no longer the most relevant analysis. The data stops in 2024 as the 17th legislature isn't complete.
 
-## 0. Why?
+## 1. From a random throw to a map
 
-After the release of the first article [previous article](/p/networks-analysis/) I got interesting discussions with friends and colleagues. Some advised me to make the article more intuitive. Thus I decided to propose some interactive plots and visualisation, to let the reader manipulate and taking conclusions by actions.
+As in the previous article, MPs are thrown randomly into the plot. Every MP pushes all the others away, and linked MPs pull each other in. The more alike two linked MPs vote, the stronger the pull.
 
-## 1. From random thrown to a map
-
-As in the previous article, MPs are thrown randomly into the plot and exerces attractive or repulsive forces on others depending on voting similarity. A force-directed layout has no natural orientation, so the converged map is finally rotated (and mirrored if needed) to line up with the first two principal components of section 2: every run ends in the same orientation.
-
-Hover over a dot to see the MP's name, group, closest voting neighbors and how often they vote. Click a group in the legend to hide or show it.
-
-The buttons next to the legislature change k, the number of most similar colleagues each MP is linked to.
+The buttons above the plot change k, the number of most similar colleagues each MP is linked to.
 
 <div class="anviz" id="an-network">
 <div class="anviz-controls">
@@ -386,7 +378,7 @@ The buttons next to the legislature change k, the number of most similar colleag
     const node = d.nodes[i];
     const top = nbrs[i].slice(0, 3).map(([j, w]) => esc(d.nodes[j].name) + ' <span class="anviz-muted">' + w.toFixed(2) + "</span>").join("<br>");
     tip.innerHTML = "<b>" + esc(node.name) + '</b><br><span class="dot" style="background:' + colors[i] + '"></span>' + esc(node.group) +
-      '<div class="anviz-tip-sub">Voted in ' + A.pct(node.part) + " of the ballots held during their mandate</div>" +
+      '<div class="anviz-tip-sub">Voted in ' + A.pct(node.part) + " of the ballots held during the legislature</div>" +
       (top ? '<div class="anviz-tip-sub">Closest voting neighbors (cosine)</div>' + top : "");
     tip.hidden = false;
   }
@@ -477,13 +469,15 @@ The buttons next to the legislature change k, the number of most similar colleag
 })();
 </script>
 
+For people who know about French politics, the relative positions of groups are as expected: ECOLO, LFI-NUPES and SOC / SOC-A are close to each other, and HOR is next to REN. MPs belonging to a group form a really close cluster: MPs are loyal to their party. To become an MP, you need to be elected by people in a local constituency during the legislative elections. But your chances of winning a seat are higher when you belong to a known party. To run under a party label, you need to get an endorsement from the party. Competition is often tough and this lets parties pick loyal candidates. However, some local constituencies don't elect a candidate from the main parties: this is why we get LIOT or NI. On the graph, we see they are often not part of a cluster, but sit between the main parties. These are kind of "swing voters" that can swing the outcome.
+
 ## 2. The voting space in 3D
 
-The original article projected the MPs onto the first two principal components only. Here you can choose the legislature, switch between a 3D and a 2D view, and pick any of the first six components for each axis (for instance PC2 against PC3 in 2D). In 3D, drag to rotate and scroll to zoom. The percentage next to each axis is its share of explained variance. 
+If we had only three ballots, then it would be simple to represent the MPs in a 3D space without losing information, because each MP would have three coordinates. But as a legislature can hold more than 4,000 votes, it would take a 4,000-dimensional space to represent the MPs without losing information. To represent the MPs in a 3D space while preserving maximum information, we use a PCA (described in the previous article).
 
-With the colors set to "Participation", the MPs who vote most often (pale) are the furthest out, and those who vote least (dark) are grouped in one area of the plot. In the vote matrix, an abstention and a missing vote are both 0. Each ballot is then centred and scaled before the PCA, so an MP with no recorded vote at all would not land at the origin of the plot but at a fixed point: PC1 = −9.6 in the 16th legislature and −13.2 in the 15th (dashed line below). The fewer ballots an MP votes on, the closer their coordinates are to that point, whatever they voted.
+Here, we define participation as the share of public ballots where the MP’s vote was recorded. It is not attendance, since the majority of votes in the chamber are taken by show of hands and not recorded individually. And some of the lowest values have institutional causes: in the 16th legislature, the three lowest are Yaël Braun-Pivet, President of the Assembly, who by tradition does not vote, and Carole Grandjean and Clément Beaune, members of the government from July 2022 to January 2024 (the ballots held while they were ministers still count in the total).
 
-Two caveats. Participation is the share of public ballots (scrutins publics) where the MP’s vote was recorded; it is not attendance, since many votes in the chamber are taken by show of hands and not recorded individually. And some of the lowest values have institutional causes: in the 16th legislature, the three lowest are Yaël Braun-Pivet, President of the Assembly, and Carole Grandjean and Clément Beaune, members of the government from July 2022 to January 2024 (their participation only counts the periods when they sat).
+This analysis shows different information than the previous one, and highlights the low participation of some MPs: it is visible in the zone at the center of the plot, where many MPs are close to each other despite different labels. In the PC1-PC2 plane, the 10% of MPs closest to the center have an 11% median participation, against 24% for the whole 16th legislature.
 
 <div class="anviz" id="an-pca">
 <div class="anviz-controls">
@@ -681,16 +675,11 @@ Two caveats. Participation is the share of public ballots (scrutins publics) whe
 })();
 </script>
 
+The PC1-PC2 plot for the 16th legislature shows the most significant divide among MPs is governement's majority vs opposition. Left vs right only shows up on the second axis. We have long placed political axis along a left-right clivage but this is no longer the most relevant analysis to understand coalitions.
+
 ## 3. Theme by theme
 
-The original article already ran a PCA per theme, with a simple rule: a ballot went to the first theme whose keywords appeared anywhere in its title. Here every text was read par a LLM instead.
-
-- **Several ballots can be based on one text** The 172 ballots on the 2023 pension reform are 172 votes on one text, so they get one decision. The two legislatures hold 1,034 distinct texts, and each was read and placed, or left out.
-- **In doubt, we don't classify** A text is placed only when its subject clearly belongs to one theme. Budget missions (*"loi de finances pour 2024 - Mission Justice"*: economy or justice?), the green industry bill (economy or environment?) are left out rather than forced into a box.
-- **Votes on the government as a whole are left out**: motions of censure and general policy statements.
-- **A theme needs at least 60 ballots** to get its own PCA. The 16th legislature has 54 ballots on institutions and 47 on education, so those two are shown for the 15th only.
-
-The nine themes:
+The text of each ballot is read by an LLM and put into a category, when it matches a single theme. Otherwise it is left out.
 
 | Theme | What it covers | 15th leg. | 16th leg. |
 | :--- | :--- | ---: | ---: |
@@ -699,7 +688,7 @@ The nine themes:
 | Health & bioethics | the health system, the covid state of emergency, bioethics, end of life | 509 | 243 |
 | Environment, energy & agriculture | climate, energy, farming, land use | 559 | 737 |
 | Security, justice & immigration | courts and criminal law, police, immigration and asylum | 430 | 350 |
-| Defence & foreign affairs | military programming, treaty ratifications, foreign policy resolutions | 63 | 208 |
+| Defense & foreign affairs | military programming, treaty ratifications, foreign policy resolutions | 63 | 208 |
 | Housing & urban planning | housing supply, rents, urban planning | 193 | 148 |
 | Institutions & democracy | the constitution, elections, local government, the civil service | 264 | *54* |
 | Education, culture & research | schools, research, culture, sport | 208 | *47* |
@@ -707,44 +696,7 @@ The nine themes:
 | **Total** | | **4,394** | **4,029** |
 
 
-### A baseline for the explained variance
-
-**The quantity.** For any set of $n$ ballots, the PCA is run on the matrix $X$ of MPs × ballots, each column centred and scaled. It diagonalizes $C = \frac{1}{m-1}X^\top X$, with eigenvalues $\lambda_1 \ge \dots \ge \lambda_n$. A standardized column contributes exactly $1$ to the total variance, so that total is $n$ itself, and the share carried by the first axis is
-
-$$
-\rho_1 = \frac{\lambda_1}{\sum_k \lambda_k} = \frac{\lambda_1}{n}.
-$$
-
-**How the two baseline columns are computed.** Take housing in the 16th legislature, $n = 148$ ballots out of the $N = 4{,}029$ of the legislature.
-
-1. **The theme itself.** Run that PCA on the theme's 148 ballots: $\rho_1^{\text{theme}} = 21.9\%$. This is the column *16th: PC1*.
-2. **One random draw.** Pick 148 of the 4,029 ballots uniformly at random, never twice the same ballot, and run exactly the same PCA on them. It returns one number, $\rho_1(S_1)$. Nothing of the theme is used here except its size.
-3. **Repeat $B = 200$ times.** The draws give 200 values; sorted, $v_{(1)} \le \dots \le v_{(200)}$. The column *16th: random sets* is the 5th–95th percentile, $[v_{(10)}, v_{(190)}] = [15.9\%, 20.2\%]$: the range in which a set of 148 ballots picked at random usually lands.
-4. **The $p$ column** counts the draws that match the theme:
-$$
-p = \frac{1}{B}\,\#\bigl\{\, b : \rho_1(S_b) \ge \rho_1^{\text{theme}} \,\bigr\}.
-$$
-For housing, 1 draw out of 200 reaches 21.9%, so $p = 0.005$. A small $p$ means the theme is more one-dimensional than ballots of the same number picked at random; a large one means it is unremarkable.
-
-**Why the draws must have the theme's size.** Because $\rho_1 = \lambda_1/n$ has $n$ in its denominator. On a single ballot $\rho_1 = 1$, and each ballot added brings a dimension the first axis captures only in part, so $\rho_1$ drifts down as $n$ grows and swings more widely when $n$ is small. Comparing a 148-ballot theme to the legislature as a whole would compare two different scales; comparing it to 148-ballot draws does not. Drawing without replacement is part of the same care: repeated columns would be identical, load on the same component, and inflate the very $\lambda_1$ being tested.
-
-| Theme | 15th: PC1 | 15th: random sets | *p* | 16th: PC1 | 16th: random sets | *p* |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Economy & public finances | 15.5% | 11.6–12.9% | <0.005 | 33.2% | 16.5–18.6% | <0.005 |
-| Work, pensions & welfare | 19.6% | 11.6–12.8% | <0.005 | 40.5% | 16.4–18.9% | <0.005 |
-| Health & bioethics | 20.9% | 11.6–13.1% | <0.005 | 17.4% | 16.0–19.4% | 0.58 |
-| Environment, energy & agriculture | 14.5% | 11.6–12.9% | <0.005 | 18.0% | 16.4–18.3% | 0.20 |
-| Security, justice & immigration | 16.7% | 11.5–13.0% | <0.005 | 16.2% | 16.4–19.1% | 0.96 |
-| Defence & foreign affairs | 14.6% | 11.7–15.5% | 0.17 | 24.8% | 16.3–19.9% | <0.005 |
-| Housing & urban planning | 33.8% | 11.4–13.6% | <0.005 | 21.9% | 15.9–20.2% | 0.005 |
-| Institutions & democracy | 19.3% | 11.7–13.4% | <0.005 | | | |
-| Education, culture & research | 19.6% | 11.5–13.8% | <0.005 | | | |
-
-For reference, the PCA on all the ballots of a legislature gives $\rho_1 = 12.2\%$ in the 15th and $17.4\%$ in the 16th.
-
-### Explore the themes
-
-Same controls as the figure of section 2, plus a theme selector. The line above the plot gives the number of ballots, the variance of PC1 and PC2 with the range of the random sets, and the correlation, across MPs, between the theme's PC1 and the global PC1. The sign of each component is set to agree with the global component of the same rank, so that switching themes does not flip the plot. The "Votes in theme" coloring shows how many of the theme's ballots each MP voted on.
+We run the same analysis per theme.
 
 <div class="anviz" id="an-themes">
 <div class="anviz-controls">
@@ -756,7 +708,7 @@ Same controls as the figure of section 2, plus a theme selector. The line above 
 <label data-role="z-label" hidden>Z <select data-role="z"></select></label>
 </div>
 <div class="anviz-controls">
-<span class="anviz-group"><span class="anviz-muted">Color</span><span class="anviz-toggle" role="group" aria-label="Color by"><button type="button" data-color="group" aria-pressed="true">Group</button><button type="button" data-color="cast" aria-pressed="false">Votes in theme</button></span></span>
+<span class="anviz-group"><span class="anviz-muted">Color</span><span class="anviz-toggle" role="group" aria-label="Color by"><button type="button" data-color="group" aria-pressed="true">Group</button><button type="button" data-color="cast" aria-pressed="false">Participation</button></span></span>
 <span class="anviz-muted">Presets:</span>
 <button type="button" data-preset="1,2,3">3D: PC1 · PC2 · PC3</button>
 <button type="button" data-preset="1,2">2D: PC1 · PC2</button>
@@ -843,7 +795,7 @@ Same controls as the figure of section 2, plus a theme selector. The line above 
     let traces;
     if (colorBy === "cast") {
       const pts = all.filter(p => !hidden.has(p.group));
-      traces = [Object.assign({ type: type, mode: "markers", name: "Votes in theme" }, coords(pts), meta(pts), {
+      traces = [Object.assign({ type: type, mode: "markers", name: "Participation" }, coords(pts), meta(pts), {
         marker: {
           color: pts.map(p => p.cast / theme.n_scrutins), colorscale: "Viridis", size: is3d ? 3.5 : 7, opacity: 0.9,
           colorbar: {
@@ -966,24 +918,7 @@ Same controls as the figure of section 2, plus a theme selector. The line above 
 })();
 </script>
 
-### What the themes show
 
-Group positions below are medians; "one end" and "the other end" refer to the component named.
+Most themes say little: for the 16th legislature, only 4 of the 7 themes are significantly more divided than random mixes of ballots of the same size. The "Work, pensions & welfare" theme is the most interesting result: the explained variance of 40% is significant for such a high-dimensional space. On this plot, we see a true divide between parties: LFI-NUPES, ECOLO, SOC / SOC-A, RN, GDR vs LR, HOR, REN, DEM, which confirms intuitions. We have long placed political divide along a left-right clivage, but the second section shows the first axis is government's majority vs opposition. Left vs right only shows up on the second axis.
 
-**Correlation with the global PC1.** In the 15th legislature, it is between 0.76 and 0.90 for every theme except defence (0.59) and housing (0.49). In the 16th: economy 0.96, work & welfare 0.94, environment 0.80, security 0.77, defence 0.52, health 0.47, housing 0.26.
-
-**16th legislature.**
-
-- *Economy & public finances.* PC1 goes from LFI, the RN and the ecologists at one end to Renaissance, MoDem and Horizons at the other. On PC2, 29 of the 30 highest MPs are RN and 28 of the 30 lowest are LFI.
-- *Work, pensions & welfare.* PC1 goes from LFI and the ecologists to Renaissance, MoDem and Horizons. LR is on the side of these three groups (median +4.4, against −2.3 on the global PC1), the RN on the other side (−8.8). On PC3, the RN median is +8.3; the other groups are between −2.9 and +0.1.
-- *Security, justice & immigration.* PC1 goes from LFI, the ecologists, GDR and the RN to Renaissance, MoDem and Horizons. PC2 explains 11.7% of the variance (random sets: 6.9–8.1%, *p* < 0.005); 29 of the 30 highest MPs are RN, and 20 of the 30 lowest are LFI.
-- *Environment, energy & agriculture.* PC1 goes from the ecologists and LFI to MoDem and Renaissance, with LR and the RN in between. On PC2, 29 of the 30 highest MPs are RN.
-- *Health & bioethics.* 122 of the 243 ballots are about the end-of-life bill. On PC1, the 30 lowest MPs include 21 RN and 8 LR MPs; the 30 highest include 24 Renaissance and 2 LFI MPs.
-- *Defence & foreign affairs.* 159 of the 208 ballots are about the military programming bill. On PC1, Renaissance is the only group with a positive median; on PC2, the 30 highest MPs are all RN.
-- *Housing & urban planning.* On PC1, the 30 lowest MPs are all RN; the 30 highest include 13 Renaissance, 7 socialist and 7 LFI MPs. On PC2, 27 of the 30 lowest are LFI and 21 of the 30 highest are Renaissance.
-
-**15th legislature.** In every theme, PC1 has LREM at one end, and LFI or LR among the MPs at the other. Two themes are dominated by one text: 244 of the 795 work & welfare ballots are about the universal pension bill, and 190 of the 193 housing ballots are about the ELAN bill (2018). For housing, the median MP voted on 6 of the 193 ballots, and 27 of the 30 MPs highest on PC1 are LREM.
-
-**Comparison with the original article.** For its "Solidarity & Social" theme, the original article reported a PC1 of about 20% in the 15th legislature and over 40% in the 16th. With the classification used here, the closest theme, work & welfare, gives 19.6% and 40.5%. Random sets of the same size give 11.8–13.4% and 16.4–18.8%: PC1 is also higher in the 16th legislature for ballots taken at random.
-
-**Participation.** Within each theme, the Spearman correlation between the number of the theme's ballots an MP voted on and their distance, on (PC1, PC2), to the theme's no-vote point (see section 3) is between 0.78 and 0.97.
+Thus, our approach seems relevant, but we shouldn't over-interpret any plot, as data are quite sparse with only public ballots, and a median participation of 24% during the 16th legislature.
