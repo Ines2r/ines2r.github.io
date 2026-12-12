@@ -16,7 +16,7 @@ disableKinds = ["sitemap", "RSS"]
 
 [params]
   favicon = "favicon.ico"
-  description = "Inès de Rosnay (Ines2r) — Power markets, gas and LNG: fundamental analysis of energy and commodity markets"
+  description = "Inès de Rosnay - Fundamental analysis of energy and commodity markets"
   customStyle = "scss/custom.scss"
 
 # Theme i18n support

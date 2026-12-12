@@ -14,11 +14,9 @@ comments: false
 
 ## Market data
 
-| Source | Description |
-| --- | --- |
-| [ENTSO-E Transparency Platform](https://transparency.entsoe.eu) | Generation, load, cross-border flows and day-ahead prices for the whole European grid. |
-| [RTE - éCO2mix](https://www.rte-france.com/eco2mix) | Real-time French mix, consumption, interconnection flows and CO2 intensity, with downloadable history. |
-| [ERCOT Market Information](https://www.ercot.com/mktinfo) | Nodal prices and ancillary services in Texas: access denied, still looking for another source. |
+- [ENTSO-E Transparency Platform](https://transparency.entsoe.eu) - Generation, load, cross-border flows and day-ahead prices for the whole European grid.
+- [RTE - éCO2mix](https://www.rte-france.com/eco2mix) - Real-time French mix, consumption, interconnection flows and CO2 intensity, with downloadable history.
+- [ERCOT Market Information](https://www.ercot.com/mktinfo) - Nodal prices and ancillary services in Texas: access denied, still looking for another source.
 
 ## Research and institutional reading
 
