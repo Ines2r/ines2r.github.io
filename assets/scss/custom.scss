@@ -180,3 +180,26 @@ body.article-page .container.extended {
 body.article-page .main-container {
     column-gap: 20px;
 }
+
+/* --- 7. COUVERTURES SUIVANT LE THÈME CLAIR/SOMBRE --- */
+/* Le partial layouts/partials/article/components/header.html rend deux <img>
+   quand le bundle contient <nom>.png et <nom>-dark.png (convention du
+   shortcode figpair), et marque le conteneur de .article-image--themed. On
+   n'en montre qu'une, en se calant sur l'attribut html[data-scheme] que pose
+   le toggle du thème — même mécanique que figpair, pas de JS supplémentaire.
+   Sans fichier -dark, la classe est absente et rien ici ne s'applique. */
+.article-image--themed {
+    .cover-dark {
+        display: none;
+    }
+
+    html[data-scheme="dark"] & {
+        .cover-light {
+            display: none;
+        }
+
+        .cover-dark {
+            display: block;
+        }
+    }
+}

@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Cover candidates for the 2002-2008 article.
 
-Same register as the revealed-coalitions cover: dark ground, wide format, no
+Same register as the revealed-coalitions cover: plain ground, wide format, no
 axes, no legend, no title — the shape of the data as texture. Reads at
 thumbnail size in the article list, where any label would be illegible anyway.
 
+Deux rendus, comme les figures : --theme light ecrit cover.png, --theme dark
+ecrit cover-dark.png, et le partial article/components/header.html choisit
+selon le toggle du theme.
+
     python3 scripts/cover_candidates.py --out /tmp/covers
+    python3 scripts/cover_candidates.py --pick d --theme light \
+        --out content/post/subprimes
 """
 
 from __future__ import annotations
@@ -23,10 +29,23 @@ from matplotlib.collections import LineCollection  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 from figures_crisis_2002_2008 import (  # noqa: E402
-    DARK, START, END, deflate, fetch, index_to, monthly,
+    DARK, LIGHT, START, END, deflate, fetch, index_to, monthly,
 )
 
-SURFACE = DARK["surface"]
+# Le ton par défaut reste sombre ; --theme light rejoue les mêmes tracés sur le
+# fond clair du site. Les fonctions de dessin lisent ces globales à l'appel,
+# donc set_theme() avant de dessiner suffit.
+THEME = DARK
+SURFACE = THEME["surface"]
+INK = THEME["muted"]
+
+
+def set_theme(name: str) -> None:
+    global THEME, SURFACE, INK
+    THEME = LIGHT if name == "light" else DARK
+    SURFACE, INK = THEME["surface"], THEME["muted"]
+
+
 # Blue ramp (palette.md), ordered dim -> bright so later dates read as nearer
 # on a dark ground.
 RAMP = ["#184f95", "#1c5cab", "#256abf", "#2a78d6", "#3987e5",
@@ -51,8 +70,6 @@ def bare(ax):
     ax.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False,
                    which="both")
 
-
-INK = "#c3c2b7"
 
 def label(ax, text, xy=(0.025, 0.93), size=8.0, alpha=0.62, ha="left"):
     """A discreet tag, not a title: the series name, lower case, muted ink,
@@ -127,7 +144,7 @@ def cover_arc(d, out):
                     linewidth=0)
     ax.plot(s.index, s.values, linewidth=3.4, color="#5598e7",
             solid_capstyle="round")
-    ax.axhline(100, color="#c3c2b7", linewidth=1.0, alpha=0.35)
+    ax.axhline(100, color=INK, linewidth=1.0, alpha=0.35)
     ax.set_ylim(88, s.max() + 8)
     label(ax, "us home prices, real, 2002\u20132009")
     save(fig, out)
@@ -153,7 +170,7 @@ def cover_overlay(d, out):
                     annotation_clip=False)
     # Baseline drawn over the data range only, so it stops before the tags.
     h = d["housing"]
-    ax.plot([h.index[0], h.index[-1]], [100, 100], color="#c3c2b7",
+    ax.plot([h.index[0], h.index[-1]], [100, 100], color=INK,
             linewidth=1.0, alpha=0.3)
     ax.set_xlim(h.index[0], h.index[-1] + pd.Timedelta(days=640))
     save(fig, out)
@@ -169,15 +186,18 @@ def cover_grid(d, out):
             ("dollar", "us dollar"), ("ted", "ted spread")]
     fig = canvas()
     axes = fig.subplots(2, 3)
-    for ax, (key, tag) in zip(axes.ravel(), keys):
+    for ax, (key, tag), color in zip(axes.ravel(), keys, THEME["series"]):
         bare(ax)
         s = d[key]
         # The dollar sits below 100 throughout, so filling to 100 would shade
         # the panel from the top and read as a slab; fill under the curve.
         base = 100 if key in ("housing", "oil", "copper", "corn") else s.min()
-        ax.fill_between(s.index, base, s.values, color="#2a78d6", alpha=0.14,
+        # Un panneau, une couleur : les six séries ne partagent ni unité ni
+        # base, donc rien ne les relie — la couleur sépare au lieu de laisser
+        # croire à une famille. Teintes de la palette du site, dans l'ordre.
+        ax.fill_between(s.index, base, s.values, color=color, alpha=0.14,
                         linewidth=0)
-        ax.plot(s.index, s.values, linewidth=2.2, color="#5598e7",
+        ax.plot(s.index, s.values, linewidth=2.2, color=color,
                 solid_capstyle="round")
         ax.margins(x=0.02, y=0.18)
         label(ax, tag, xy=(0.0, 1.0), size=8.5)
@@ -208,14 +228,19 @@ def main() -> int:
     p.add_argument("--cache", default=Path("scripts/.fred-cache"), type=Path)
     p.add_argument("--pick", choices=["a", "b", "c", "d"],
                    help="also write the chosen candidate as cover.png")
+    p.add_argument("--theme", choices=["dark", "light"], default="dark",
+                   help="fond du rendu ; light ecrit cover.png, dark cover-dark.png")
     args = p.parse_args()
+    set_theme(args.theme)
     d = load(args.cache)
     if args.pick:
         name = next(k for k in CANDIDATES if k.startswith(f"cover-{args.pick}-"))
-        CANDIDATES[name](d, args.out / "cover.png")
+        stem = "cover" if args.theme == "light" else "cover-dark"
+        CANDIDATES[name](d, args.out / f"{stem}.png")
         return 0
+    suffix = "" if args.theme == "light" else "-dark"
     for name, fn in CANDIDATES.items():
-        fn(d, args.out / f"{name}.png")
+        fn(d, args.out / f"{name}{suffix}.png")
     return 0
 
 
