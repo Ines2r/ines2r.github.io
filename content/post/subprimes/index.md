@@ -15,7 +15,7 @@ keywords:
     - Analysis
 weight: 2
 toc: true
-draft: true
+draft: false
 ---
 
 US house prices started falling in 2006, yet commodity prices kept rising until mid-2008. Monetary policy and investors fleeing credit played a role, but my reading is that they amplified a physical problem: Chinese demand was growing faster than supply could follow. Commodities are financial assets, but also physical goods: it takes around ten years to bring new oil to production, and by 2007 OPEC had almost no spare capacity left to absorb shocks. When physical demand fell in late 2008, prices collapsed.
