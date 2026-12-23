@@ -1,0 +1,41 @@
+{{- /*
+  A figure that follows the site's light/dark toggle.
+
+  {{< figpair src="ted-spread" alt="..." >}}
+
+  Expects two files in the page bundle: <src>.png and <src>-dark.png, which is
+  what scripts/figures_crisis_2002_2008.py writes. The caption is the author's,
+  so it is optional and never generated: {{< figpair src="..." alt="..." >}}
+  renders without one.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- $alt := .Get "alt" | default "" -}}
+{{- $caption := .Get "caption" -}}
+{{- $light := $.Page.Resources.GetMatch (printf "%s.png" $src) -}}
+{{- $dark := $.Page.Resources.GetMatch (printf "%s-dark.png" $src) -}}
+{{- if not $light -}}
+  {{- /* errorf logs but does not stop the template, so return here:
+         otherwise the nil resource panics further down. */ -}}
+  {{- errorf "figpair: %s.png introuvable dans %s" $src $.Page.File.Path -}}
+{{- else -}}
+{{- if not ($.Page.Scratch.Get "figpair-css") -}}
+  {{- $.Page.Scratch.Set "figpair-css" true -}}
+  <style>
+    .figpair { margin: 1.75rem 0; }
+    .figpair img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .figpair .figpair-dark { display: none; }
+    html[data-scheme="dark"] .figpair .figpair-light { display: none; }
+    html[data-scheme="dark"] .figpair .figpair-dark { display: block; }
+    .figpair figcaption { font-size: .85rem; opacity: .75; margin-top: .5rem; }
+  </style>
+{{- end -}}
+<figure class="figpair">
+  <img class="figpair-light" src="{{ $light.RelPermalink }}" alt="{{ $alt }}" loading="lazy">
+  {{- with $dark }}
+  <img class="figpair-dark" src="{{ .RelPermalink }}" alt="{{ $alt }}" loading="lazy">
+  {{- end }}
+  {{- with $caption }}
+  <figcaption>{{ . | markdownify }}</figcaption>
+  {{- end }}
+</figure>
+{{- end -}}

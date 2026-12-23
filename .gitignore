@@ -28,3 +28,7 @@ Thumbs.db
 
 # Claude Code : config locale, worktrees, et tout ce que l'outil y écrira
 /.claude/
+
+# Cache FRED local du script de figures
+/scripts/.fred-cache/
+/scripts/__pycache__/

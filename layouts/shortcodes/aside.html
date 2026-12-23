@@ -1,0 +1,65 @@
+{{- /*
+  Un aparté technique, replié par défaut : l'explication que certains lecteurs
+  veulent et que les autres doivent pouvoir sauter sans perdre le fil.
+
+  {{< aside title="Comment se forment les taux" >}}
+  Du **markdown** ici.
+  {{< /aside >}}
+
+  open="true" pour le laisser déplié.
+
+  Pourquoi <details> et pas une infobulle : le contenu reste dans la page,
+  donc il est indexé par les moteurs, trouvable au Ctrl+F, imprimable,
+  lisible au clavier et par un lecteur d'écran. Une infobulle au survol
+  n'offre aucune de ces quatre choses, et n'existe pas sur mobile.
+*/ -}}
+{{- $title := .Get "title" | default "Aparté technique" -}}
+{{- if not ($.Page.Scratch.Get "aside-css") -}}
+  {{- $.Page.Scratch.Set "aside-css" true -}}
+  <style>
+    .aside {
+      margin: 1.75rem 0;
+      border-left: 2px solid var(--card-separator-color, rgba(128,128,128,.25));
+      padding: 0 0 0 1rem;
+    }
+    .aside > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      font-size: .92rem;
+      opacity: .72;
+      padding: .15rem 0;
+    }
+    .aside > summary::-webkit-details-marker { display: none; }
+    .aside > summary::before {
+      content: "?";
+      flex: 0 0 auto;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      font-size: .78rem;
+      line-height: 1.18rem;
+      text-align: center;
+      opacity: .8;
+    }
+    .aside > summary:hover { opacity: 1; }
+    .aside[open] > summary { margin-bottom: .6rem; }
+    .aside .aside-body { font-size: .95rem; opacity: .88; }
+    .aside .aside-body > :first-child { margin-top: 0; }
+    .aside .aside-body > :last-child { margin-bottom: 0; }
+    /* À l'impression, un aparté replié disparaîtrait : on le force ouvert. */
+    @media print {
+      .aside > summary { opacity: 1; }
+      .aside > .aside-body { display: block !important; }
+    }
+  </style>
+{{- end -}}
+<details class="aside"{{ if eq (.Get "open") "true" }} open{{ end }}>
+  <summary>{{ $title }}</summary>
+  <div class="aside-body">
+{{ .Inner | markdownify }}
+  </div>
+</details>
